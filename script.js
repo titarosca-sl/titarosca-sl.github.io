@@ -1,284 +1,131 @@
-/* =========================================================
-   TITAROSCA SL — script
-   ---------------------------------------------------------
-   ✏️  TODO LO QUE TIENES QUE EDITAR ESTÁ EN ESTE PRIMER BLOQUE.
-       Cambia los textos, añade miembros, fotos y redes.
-       El resto del archivo ya se encarga de dibujarlo en la web.
-   ========================================================= */
-
-const CLAN = {
-  // Liga en la que está el clan ahora mismo
-  liga: "Cristal 3",
-
-  // Frase debajo del nombre en el inicio
-  lema: "Disciplina, estrategia y ambición. Cada ataque cuenta.",
-
-  // Párrafos de "Quiénes somos" (cada texto entre comillas es un párrafo)
-  quienesSomos: [
-    "Titarosca SL es un clan de Clash of Clans que aspira a la gloria. No nos conformamos con participar: buscamos la excelencia en cada guerra, en cada ataque y en cada temporada.",
-    "Nuestra fuerza está en la constancia. Planificamos los ataques, donamos las tropas que hacen falta y nos exigimos mejorar día a día, porque la victoria del clan está por encima de la de cualquiera de nosotros.",
-    "Buscamos jugadores comprometidos, activos y con hambre de subir. Si compartes esa ambición, aquí tienes un sitio.",
-  ],
-
-  // Enlace para abrir el clan en el juego.
-  // Cámbialo por el tuyo: en el juego, abre el perfil del clan → Compartir → Copiar enlace.
-  enlaceClan: "#redes",
-
-  // ---------- MIEMBROS ----------
-  // Escribe los nombres entre comillas, separados por comas, dentro de cada rango.
-  // Para cambiar a alguien de rango, mueve su nombre a otra lista.
-  miembros: {
-    "Líder": ["rogerauskas"],
-    "Colíder": ["Albaricoque", "Jony"],
-    "Veterano": [
-      "Veterano 1", "Veterano 2", "Veterano 3", "Veterano 4", "Veterano 5",
-      "Veterano 6", "Veterano 7", "Veterano 8", "Veterano 9", "Veterano 10",
-    ],
-    "Miembro": [
-      "Miembro 1",  "Miembro 2",  "Miembro 3",  "Miembro 4",  "Miembro 5",
-      "Miembro 6",  "Miembro 7",  "Miembro 8",  "Miembro 9",  "Miembro 10",
-      "Miembro 11", "Miembro 12", "Miembro 13", "Miembro 14", "Miembro 15",
-      "Miembro 16", "Miembro 17", "Miembro 18", "Miembro 19", "Miembro 20",
-      "Miembro 21", "Miembro 22", "Miembro 23", "Miembro 24", "Miembro 25",
-      "Miembro 26", "Miembro 27", "Miembro 28", "Miembro 29", "Miembro 30",
-      "Miembro 31", "Miembro 32", "Miembro 33", "Miembro 34", "Miembro 35",
-      "Miembro 36", "Miembro 37",
-    ],
-  },
-
-  // ---------- TITAROSCA GENUINE ----------
-  // estado: lo que sale en la etiqueta de la tarjeta
-  genuine: {
-    estado: "Clan secundario",
-    titulo: "Todos compiten, nadie se queda atrás",
-    texto: [
-      "Titarosca Genuine es el clan secundario de Titarosca SL. Lo activamos durante la Liga de Guerra de Clanes, cuando en el clan principal solo puede luchar una parte de los integrantes.",
-      "Gracias a él, todos los miembros pueden disputar sus batallas y conseguir medallas y bonus de liga, mientras el clan principal mantiene en guerra a su mejor alineación y no pone en riesgo el ascenso.",
-    ],
-  },
-
-  // ---------- GALERÍA ----------
-  // Guarda las fotos en una carpeta "fotos" junto a index.html y ponlas aquí.
-  // Ejemplo: { archivo: "fotos/victoria.jpg", texto: "Ascenso a Cristal 3" },
-  galeria: [],
-
-  // ---------- REDES ----------
-  // tipo: "discord", "tiktok", "instagram", "clan" u "otra"
-  // Deja enlace: "" en las que no tengáis y no saldrán.
-  redes: [
-    { tipo: "clan",      nombre: "Clash of Clans", texto: "Busca Titarosca SL en el juego", enlace: "" },
-    { tipo: "discord",   nombre: "Discord",        texto: "Habla con nosotros",            enlace: "" },
-    { tipo: "tiktok",    nombre: "TikTok",         texto: "Nuestros mejores ataques",      enlace: "https://www.tiktok.com/@titarosca4" },
-    { tipo: "instagram", nombre: "Instagram",      texto: "Fotos del clan",                enlace: "https://www.instagram.com/titarosca.sl/" },
-  ],
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const number = n => Number(n).toLocaleString('es-ES');
+const date = (d,opts) => new Date(d).toLocaleString('es-ES',{timeZone:'Europe/Madrid',...opts});
+const day = d=> date(d.replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)/,'$1-$2-$3T$4:$5:$6'),{day:'numeric',month:'short',year:'numeric'});
+const month = s=>date(s,{month:'long',year:'numeric'});
+const league = s=>s.replace(' League','').replace(/Crystal|Gold|Silver|Bronze|Master|Champion|Unranked/g,x=>({Crystal:'Cristal',Gold:'Oro',Silver:'Plata',Bronze:'Bronce',Master:'Maestros',Champion:'Campeones',Unranked:'Sin liga'}[x]));
+const game = (kind,tag)=>'https://link.clashofclans.com/es?action=Open'+kind+'Profile&tag='+encodeURIComponent(tag.slice(1));
+const crest='<svg class="mini" viewBox="0 0 100 120" aria-hidden="true"><use href="#escudo"/></svg>';
+let db=window.TITAROSCA, expanded=false, matches=[];
+const modes=document.querySelectorAll('[data-mode]');
+function style(mode) {
+  document.documentElement.dataset.estilo=mode;
+  modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+}
+modes.forEach(b=>b.onclick=()=>{
+  style(b.dataset.mode);
+  try {
+    localStorage.setItem('estilo',b.dataset.mode);
+    const url=new URL(location.href);
+    url.searchParams.set('estilo',b.dataset.mode);
+    history.replaceState(null,'',url);
+  } catch {}
+});
+style(document.documentElement.dataset.estilo);
+function dialog(title,html) {
+  $('modalTitle').textContent=title;
+  $('content').innerHTML=html;
+  if(!$('modal').open) $('modal').showModal();
+  $('modal').scrollTop=0;
+}
+$('close').onclick=()=>$('modal').close();
+$('modal').onclick=e=>{if(e.target===$('modal') && !e.target.matches(':hover')) $('modal').close()};
+$('copy').onclick=async()=>{
+  const tag=db.profile.data.tag;
+  try {await navigator.clipboard.writeText(tag);$('copy').textContent='¡Copiado!';setTimeout(tagButton,1700)}
+  catch {dialog('Etiqueta del clan','<p>Selecciona y copia la etiqueta.</p><input readonly value="'+esc(tag)+'">');$('content').querySelector('input').select()}
 };
-
-/* =========================================================
-   A partir de aquí no hace falta tocar nada
-   ========================================================= */
-
-const $ = (selector) => document.querySelector(selector);
-
-// Evita que un texto con símbolos raros rompa el HTML
-const limpiar = (texto) =>
-  String(texto).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-const vacio = (mensaje) => `<p class="vacio">${mensaje}</p>`;
-
-/* ---------- Modo oscuro / claro ---------- */
-function iniciarTema() {
-  $("#boton-tema").addEventListener("click", () => {
-    const nuevo = document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro";
-    document.documentElement.dataset.tema = nuevo;
-    try { localStorage.setItem("tema", nuevo); } catch (e) { /* sin almacenamiento: no pasa nada */ }
-  });
+function tagButton(){
+  $('copy').innerHTML=esc(db.profile.data.tag)+' <svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>';
 }
-
-/* ---------- Menú del móvil ---------- */
-function iniciarMenu() {
-  const menu = $("#menu");
-  const boton = $("#boton-menu");
-
-  boton.addEventListener("click", () => {
-    const abierto = menu.classList.toggle("abierto");
-    boton.setAttribute("aria-expanded", abierto);
-  });
-
-  // Al pulsar un enlace, se cierra el menú
-  menu.querySelectorAll("a").forEach((a) =>
-    a.addEventListener("click", () => {
-      menu.classList.remove("abierto");
-      boton.setAttribute("aria-expanded", "false");
-    })
-  );
-
-  // Marca en el menú la sección que estás viendo
-  const enlaces = [...menu.querySelectorAll("a")];
-  const observador = new IntersectionObserver(
-    (entradas) => {
-      entradas.forEach((e) => {
-        if (!e.isIntersecting) return;
-        enlaces.forEach((a) => a.classList.toggle("activo", a.hash === "#" + e.target.id));
-      });
-    },
-    { rootMargin: "-45% 0px -50% 0px" }
-  );
-  document.querySelectorAll("main section").forEach((s) => observador.observe(s));
+function players(){
+  const q=$('find').value.trim().toLowerCase(), sort=$('sort').value, role=$('role').value;
+  const list=db.profile.data.members.filter(m=>(!role||m.role===role)&&(m.name+' '+m.tag).toLowerCase().includes(q));
+  const order=['Líder','Colíder','Veterano','Miembro'];
+  list.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'es'):sort==='role'?order.indexOf(a.role)-order.indexOf(b.role):sort==='clanRank'?a.clanRank-b.clanRank:b[sort]-a[sort]);
+  $('count').textContent=list.length;
+  $('players').innerHTML=list.slice(0,expanded?list.length:8).map(m=>`
+    <a class="row" href="${game('Player',m.tag)}" target="_blank" rel="noopener">
+      <span>${m.clanRank}</span><b data-th="TH ${m.townHallLevel}">${esc(m.name)} <small>↗</small></b><span>${esc(m.role)}</span><span>TH ${m.townHallLevel}</span><span>${number(m.trophies)}</span>
+    </a>`).join('')||'<p class="empty">Ningún jugador coincide con estos filtros.</p>';
+  $('expand').hidden=list.length<=8;
+  $('expand').textContent=expanded?'Mostrar menos ↑':'Ver los '+list.length+' jugadores ↓';
 }
-
-/* ---------- Inicio y Quiénes somos ---------- */
-function pintarTextos() {
-  $("#lema").textContent = CLAN.lema;
-  $("#liga-dato").textContent = CLAN.liga;
-  $("#texto-quienes").innerHTML = CLAN.quienesSomos.map((p) => `<p>${limpiar(p)}</p>`).join("");
-  $("#total-miembros").textContent = todosLosMiembros().length;
-  $("#total-mandos").textContent = (CLAN.miembros["Líder"] || []).length + (CLAN.miembros["Colíder"] || []).length;
-  $("#anio").textContent = new Date().getFullYear();
-
-  const unirse = $("#boton-unirse");
-  unirse.href = CLAN.enlaceClan || "#redes";
-  if (/^https?:/.test(CLAN.enlaceClan)) {
-    unirse.target = "_blank";
-    unirse.rel = "noopener";
-  }
+['find','role','sort'].forEach(id=>$(id).oninput=()=>{expanded=false;players()});
+$('expand').onclick=()=>{expanded=!expanded;players();if(!expanded)$('plantilla').scrollIntoView()};
+function outcome(w){
+  if(w.state==='preparation') return 'Preparación';
+  if(w.state!=='warEnded') return 'En guerra';
+  const difference=w.clan.stars-w.opponent.stars||w.clan.destruction-w.opponent.destruction;
+  return difference>0?'Victoria':difference<0?'Derrota':'Empate';
 }
-
-/* ---------- Miembros: tarjeta desplegable agrupada por rangos ---------- */
-const RANGOS = [
-  { nombre: "Líder",    plural: "Líder" },
-  { nombre: "Colíder",  plural: "Colíderes" },
-  { nombre: "Veterano", plural: "Veteranos" },
-  { nombre: "Miembro",  plural: "Miembros" },
-];
-
-// Junta todas las listas de rangos en una sola
-function todosLosMiembros() {
-  return RANGOS.flatMap((r) => CLAN.miembros[r.nombre] || []);
+function score(w){
+  return `<div class="score"><div>${crest}<strong>Titarosca SL</strong><small>${number(w.clan.destruction)} %</small></div>
+    <b>${w.clan.stars} <i>–</i> ${w.opponent.stars}<small>Estrellas</small></b>
+    <div><span class="rival">⚔</span><strong>${esc(w.opponent.name)}</strong><small>${number(w.opponent.destruction)} %</small></div></div>`;
 }
-
-function pintarMiembros() {
-  const total = todosLosMiembros().length;
-  $("#resumen-plantilla").textContent =
-    `${total} ${total === 1 ? "miembro" : "miembros"} · pulsa para ver los rangos`;
-
-  if (!total) {
-    $("#lista-miembros").innerHTML = vacio("Aún no hay miembros. Añádelos en <code>script.js</code> → <code>miembros</code>.");
-    return;
-  }
-
-  $("#lista-miembros").innerHTML = RANGOS
-    .map((r) => {
-      const grupo = CLAN.miembros[r.nombre] || [];
-      if (!grupo.length) return "";
-      return `
-        <div class="grupo" data-rango="${r.nombre}">
-          <h3>${r.plural} <span>${grupo.length}</span></h3>
-          <ul>
-            ${grupo
-              .map((nombre) => `
-                <li>
-                  <span class="avatar" aria-hidden="true">${limpiar(String(nombre).trim().charAt(0).toUpperCase() || "?")}</span>
-                  <span class="nombre">${limpiar(nombre)}</span>
-                  <span class="rango">${r.nombre}</span>
-                </li>`)
-              .join("")}
-          </ul>
-        </div>`;
-    })
-    .join("");
+function detail(i){
+  const w=matches[i];
+  dialog('Alineación · '+day(w.endTime),score(w)+`
+    <div class="line"><b>${w.teamSize} contra ${w.teamSize}</b><span>${w.clan.attacks} ataques de ${w.teamSize*w.attacksPerMember}</span></div>
+    <p class="muted">Cada ataque indica el objetivo, las estrellas y la destrucción.</p>`+
+    w.members.map(m=>`<div class="fighter"><span>${m.pos}</span><b>${esc(m.name)}<small>TH ${m.th}</small></b>
+      <div>${m.attacks.map(a=>`<span>↗ ${a.target??'—'} &nbsp; <strong>${a.stars} ★</strong> &nbsp; ${a.damage}%</span>`).join('')||'Sin ataques'}</div></div>`).join('')+
+    '<button class="wide" data-back>Ver historial</button>');
 }
-
-/* ---------- Titarosca Genuine ---------- */
-function pintarGenuine() {
-  const g = CLAN.genuine;
-  $("#genuine-estado").textContent = g.estado;
-  $("#genuine-estado").hidden = !g.estado;
-  $("#genuine-titulo").textContent = g.titulo;
-  $("#genuine-texto").innerHTML = g.texto.map((p) => `<p>${limpiar(p)}</p>`).join("");
+function historyList(){
+  dialog('Historial de guerras',matches.map((w,i)=>`<button class="line history" data-match="${i}"><span><small>${day(w.endTime)} · ${w.teamSize} vs ${w.teamSize}</small>${esc(w.opponent.name)}</span><b>${w.clan.stars} – ${w.opponent.stars}<small>${outcome(w)} ↗</small></b></button>`).join(''));
 }
-
-/* ---------- Galería con visor ---------- */
-let fotoActual = 0;
-
-function pintarGaleria() {
-  if (!CLAN.galeria.length) {
-    $("#lista-galeria").innerHTML = vacio("Aún no hay fotos. Mételas en la carpeta <code>fotos</code> y añádelas en <code>script.js</code> → <code>galeria</code>.");
-    return;
-  }
-
-  $("#lista-galeria").innerHTML = CLAN.galeria
-    .map((f, i) => `
-      <button class="foto" data-indice="${i}" aria-label="Ver foto: ${limpiar(f.texto || "")}">
-        <img src="${limpiar(f.archivo)}" alt="${limpiar(f.texto || "")}" loading="lazy">
-      </button>`)
-    .join("");
-
-  $("#lista-galeria").addEventListener("click", (e) => {
-    const foto = e.target.closest(".foto");
-    if (foto) abrirVisor(Number(foto.dataset.indice));
-  });
-
-  $("#visor-cerrar").addEventListener("click", cerrarVisor);
-  $("#visor-anterior").addEventListener("click", () => moverVisor(-1));
-  $("#visor-siguiente").addEventListener("click", () => moverVisor(1));
-  $("#visor").addEventListener("click", (e) => { if (e.target.id === "visor") cerrarVisor(); });
-
-  document.addEventListener("keydown", (e) => {
-    if ($("#visor").hidden) return;
-    if (e.key === "Escape") cerrarVisor();
-    if (e.key === "ArrowLeft") moverVisor(-1);
-    if (e.key === "ArrowRight") moverVisor(1);
-  });
-}
-
-function abrirVisor(indice) {
-  fotoActual = indice;
-  const f = CLAN.galeria[indice];
-  $("#visor-imagen").src = f.archivo;
-  $("#visor-imagen").alt = f.texto || "";
-  $("#visor-texto").textContent = f.texto || "";
-  $("#visor").hidden = false;
-  document.body.style.overflow = "hidden";
-}
-
-function moverVisor(paso) {
-  const total = CLAN.galeria.length;
-  abrirVisor((fotoActual + paso + total) % total);
-}
-
-function cerrarVisor() {
-  $("#visor").hidden = true;
-  document.body.style.overflow = "";
-}
-
-/* ---------- Redes sociales ---------- */
-const ICONOS = {
-  clan:      '<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/>',
-  discord:   '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h.01M15 11h.01"/>',
-  tiktok:    '<path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
-  instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
-  otra:      '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+$('history').onclick=historyList;
+$('content').onclick=e=>{
+  const btn=e.target.closest('[data-match]');
+  if(btn)detail(+btn.dataset.match);
+  if(e.target.closest('[data-back]'))historyList();
 };
-
-function pintarRedes() {
-  const conEnlace = CLAN.redes.filter((r) => r.enlace);
-  // Mientras no haya ningún enlace, se enseñan todas como ejemplo
-  const lista = conEnlace.length ? conEnlace : CLAN.redes;
-
-  $("#lista-redes").innerHTML = lista
-    .map((r) => `
-      <a class="red tarjeta" href="${limpiar(r.enlace || "#redes")}" ${r.enlace ? 'target="_blank" rel="noopener"' : ""}>
-        <span class="red__icono"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[r.tipo] || ICONOS.otra}</svg></span>
-        <span><strong>${limpiar(r.nombre)}</strong><span>${limpiar(r.enlace ? r.texto : "Enlace pendiente")}</span></span>
-      </a>`)
-    .join("");
+function seasonCard(s){
+  const rounds=s.rounds;
+  return `<div class="line"><span>${month(s.season)}</span><span>${esc(league(s.warLeague?.name||'Sin liga'))}</span></div>
+    <div class="place"><b>${s.rank?s.rank+'.º':'—'}</b><span>${s.stars??'—'} estrellas<small>${rounds?rounds.won+' victorias · '+rounds.tied+' empates · '+rounds.lost+' derrotas':'En curso'}</small></span></div>`;
 }
-
-/* ---------- Arranque ---------- */
-iniciarTema();
-iniciarMenu();
-pintarTextos();
-pintarMiembros();
-pintarGenuine();
-pintarGaleria();
-pintarRedes();
+$('allSeasons').onclick=()=>dialog('Temporadas de liga',db.seasons.data.map(s=>'<article>'+seasonCard(s)+'</article>').join(''));
+const when=t=>date(t,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+$('sources').onclick=()=>dialog('Actualizaciones',Object.entries({profile:'Plantilla y clan · ClashFlex',current:'Guerra · ClashFlex',history:'Historial · ClashKing',seasons:'Liga · ClashKing'}).map(([k,label])=>`<div class="line"><b>${label}</b><span>${db[k]?when(db[k].at):'Sin datos'}</span></div>`).join('')+'<p class="muted">Horas de Madrid. Cada fuente conserva su última lectura válida. El historial solo incluye las guerras registradas por ClashKing.</p>');
+function render(){
+  const c=db.profile.data;
+  $('join').href=game('Clan',c.tag);
+  tagButton();
+  $('year').textContent=new Date().getFullYear();
+  $('stats').innerHTML=[['Nivel del clan',c.clanLevel,'✦'],['Liga actual',league(c.warLeague),'♛'],['Miembros',c.members.length+' / 50','♟'],['Guerras ganadas',c.warWins,'⚔']].map(([label,n,icon])=>`<div><i aria-hidden="true">${icon}</i><span>${label}<b>${esc(n)}</b></span></div>`).join('');
+  $('stamp').textContent='Plantilla del '+when(db.profile.at);
+  matches=[db.current?.data,...db.history.data].filter(Boolean).filter((w,i,arr)=>arr.findIndex(x=>x.endTime===w.endTime)===i).sort((a,b)=>b.endTime.localeCompare(a.endTime));
+  const w=matches[0];
+  const status=w.state==='warEnded'?'Última guerra':'Guerra actual';
+  $('match').innerHTML=`<div class="line"><span>${status} · ${day(w.endTime)}</span><b class="badge">${outcome(w)}</b></div>${score(w)}
+    <button class="wide" id="lineup">Alineación y ataques <span>↗</span></button>`;
+  $('lineup').onclick=()=>detail(0);
+  const last=db.seasons.data[0];
+  $('season').innerHTML=seasonCard(last)+`<button class="wide" id="seasonInfo">Ver clasificación por temporada <span>↗</span></button>`;
+  $('seasonInfo').onclick=$('allSeasons').onclick;
+  $('balance').textContent='Balance del clan · '+c.warWins+' victorias, '+c.warTies+' empates y '+c.warLosses+' derrotas.';
+  players();
+}
+async function refresh(){
+  $('refresh').disabled=true;
+  $('refresh').textContent='Consultando…';
+  try {
+    const branch=location.hostname==='titarosca-sl.github.io'?'main':'pruebas/clashking-dos-estilos';
+    const url='https://raw.githubusercontent.com/titarosca-sl/titarosca-sl.github.io/'+branch+'/datos.js';
+    const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(9000)});
+    if(!r.ok) throw Error();
+    const data=JSON.parse((await r.text()).replace(/^window\.TITAROSCA = /,'').trim().replace(/;$/,''));
+    if(data.profile.data.tag!==db.profile.data.tag) throw Error();
+    for(const k of Object.keys(db)) if(data[k]?.at>db[k].at)db[k]=data[k];
+    render();
+  } catch { $('stamp').textContent='Copia guardada · '+when(db.profile.at) }
+  finally { $('refresh').disabled=false;$('refresh').textContent='↻ Actualizar' }
+}
+$('refresh').onclick=refresh;
+render();
+if(Date.now()-Date.parse(db.profile.at)>300000)refresh();

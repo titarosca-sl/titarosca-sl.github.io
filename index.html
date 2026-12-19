@@ -1,178 +1,21 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-estilo="arena">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <!-- Lo que sale en la pestaña y en Google -->
-  <title>Titarosca SL · Clan de Clash of Clans</title>
-  <meta name="claude:search" content="Web del clan Titarosca SL de Clash of Clans, en liga Cristal 3. Tiene inicio con escudo rojo y amarillo, quiénes somos, plantilla desplegable con los rangos de los miembros, el proyecto Titarosca Genuine, galería de fotos y redes sociales. Diseño limpio con modo oscuro y claro.">
-  <meta name="description" content="Titarosca SL es un clan de Clash of Clans en liga Cristal 3 que busca la gloria y la excelencia en cada guerra. Conoce a sus miembros y únete.">
-
-  <!-- Lo que se ve al compartir el enlace (WhatsApp, Discord...) -->
-  <meta property="og:title" content="Titarosca SL · Clan de Clash of Clans">
-  <meta property="og:description" content="Clan de Clash of Clans en liga Cristal 3. Gloria, disciplina y excelencia.">
-  <meta property="og:type" content="website">
-
-  <!-- Icono de la pestaña: el escudo del clan -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Titarosca SL en Clash of Clans. Consulta la plantilla, las alineaciones, los ataques y la liga de guerras del clan.">
+  <title>Titarosca SL · Clash of Clans</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Cpath d='M7 7Q50 14 93 7L93 60C93 88 72 105 50 115C28 105 7 88 7 60Z' transform='translate(50 60) scale(.8) translate(-50 -60)'/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d='M7 7Q50 14 93 7L93 60C93 88 72 105 50 115C28 105 7 88 7 60Z' fill='%23b9bec7' stroke='%232a2d33' stroke-width='4'/%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='100' height='120' fill='%23f2c230'/%3E%3Cg transform='rotate(32 50 60)' fill='%23c8102e'%3E%3Crect x='-60' y='22' width='220' height='14'/%3E%3Crect x='-60' y='50' width='220' height='14'/%3E%3Crect x='-60' y='78' width='220' height='14'/%3E%3Crect x='-60' y='106' width='220' height='14'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
-
-  <!-- Aplica el tema guardado antes de pintar la página (evita un parpadeo) -->
+  <link rel="stylesheet" href="style.css">
   <script>
     try {
-      const t = localStorage.getItem("tema") ||
-        (matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "oscuro");
-      document.documentElement.dataset.tema = t;
-    } catch (e) {
-      document.documentElement.dataset.tema = "oscuro";
-    }
+      const mode = new URLSearchParams(location.search).get('estilo') || localStorage.getItem('estilo') || 'arena';
+      if (mode === 'cronica') document.documentElement.dataset.estilo = mode;
+    } catch {}
   </script>
-
-  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-
-  <!-- ========== CABECERA ========== -->
-  <header class="cabecera">
-    <a href="#inicio" class="marca" aria-label="Ir al inicio">
-      <svg class="escudo escudo--mini" viewBox="0 0 100 120" aria-hidden="true"><use href="#escudo"></use></svg>
-      <span>Titarosca <strong>SL</strong></span>
-    </a>
-
-    <nav class="menu" id="menu" aria-label="Secciones">
-      <a href="#inicio">Inicio</a>
-      <a href="#quienes">Quiénes somos</a>
-      <a href="#miembros">Miembros</a>
-      <a href="#genuine">Genuine</a>
-      <a href="#galeria">Galería</a>
-      <a href="#redes">Redes</a>
-    </nav>
-
-    <div class="acciones">
-      <button class="boton-icono" id="boton-tema" aria-label="Cambiar entre modo oscuro y claro" title="Modo oscuro / claro">
-        <svg class="icono-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
-        <svg class="icono-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
-      </button>
-      <button class="boton-icono boton-menu" id="boton-menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-      </button>
-    </div>
-  </header>
-
-  <main>
-
-    <!-- ========== INICIO ========== -->
-    <section class="inicio" id="inicio">
-      <div class="inicio__fondo" aria-hidden="true"></div>
-      <div class="contenedor inicio__contenido">
-        <svg class="escudo escudo--grande" viewBox="0 0 100 120" role="img" aria-label="Escudo de Titarosca SL"><use href="#escudo"></use></svg>
-        <p class="etiqueta">Clan de Clash of Clans</p>
-        <h1>Titarosca <span>SL</span></h1>
-        <p class="inicio__lema" id="lema"></p>
-        <div class="inicio__botones">
-          <a class="boton boton--principal" id="boton-unirse" href="#redes">Únete al clan</a>
-          <a class="boton boton--secundario" href="#quienes">Conócenos</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== QUIÉNES SOMOS ========== -->
-    <section class="seccion" id="quienes">
-      <div class="contenedor">
-        <h2 class="titulo">Quiénes somos</h2>
-        <div class="quienes">
-          <div class="quienes__texto" id="texto-quienes"></div>
-          <div class="datos">
-            <div class="dato dato--liga tarjeta">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gema"></use></svg>
-              <div><span>Liga actual</span><strong id="liga-dato"></strong></div>
-            </div>
-            <div class="dato tarjeta"><strong id="total-miembros"></strong><span>Miembros</span></div>
-            <div class="dato tarjeta"><strong id="total-mandos"></strong><span>Líderes y colíderes</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== MIEMBROS ========== -->
-    <section class="seccion seccion--alterna" id="miembros">
-      <div class="contenedor">
-        <h2 class="titulo">Miembros</h2>
-        <details class="plantilla tarjeta" id="plantilla">
-          <summary>
-            <span class="plantilla__icono" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg>
-            </span>
-            <span class="plantilla__titulo">
-              <strong>Plantilla del clan</strong>
-              <span id="resumen-plantilla"></span>
-            </span>
-            <span class="plantilla__flecha" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-            </span>
-          </summary>
-          <div class="plantilla__cuerpo" id="lista-miembros"></div>
-        </details>
-      </div>
-    </section>
-
-    <!-- ========== TITAROSCA GENUINE ========== -->
-    <section class="seccion" id="genuine">
-      <div class="contenedor">
-        <h2 class="titulo">Titarosca Genuine</h2>
-        <article class="genuine tarjeta">
-          <div class="genuine__marca" aria-hidden="true">
-            <svg class="escudo" viewBox="0 0 100 120"><use href="#escudo"></use></svg>
-          </div>
-          <div class="genuine__texto">
-            <span class="estado" id="genuine-estado"></span>
-            <h3 id="genuine-titulo"></h3>
-            <div id="genuine-texto"></div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- ========== GALERÍA ========== -->
-    <section class="seccion seccion--alterna" id="galeria">
-      <div class="contenedor">
-        <h2 class="titulo">Galería</h2>
-        <div class="galeria" id="lista-galeria"></div>
-      </div>
-    </section>
-
-    <!-- ========== REDES ========== -->
-    <section class="seccion" id="redes">
-      <div class="contenedor">
-        <h2 class="titulo">Redes sociales</h2>
-        <p class="subtitulo">Síguenos o habla con nosotros para entrar al clan.</p>
-        <div class="redes" id="lista-redes"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ========== PIE ========== -->
-  <footer class="pie">
-    <div class="contenedor">
-      <p>© <span id="anio"></span> Titarosca SL · Clan de Clash of Clans</p>
-      <p class="pie__aviso">Web de fans. No está afiliada, patrocinada ni aprobada por Supercell, y Supercell no es responsable de ella.</p>
-    </div>
-  </footer>
-
-  <!-- Visor de fotos de la galería -->
-  <div class="visor" id="visor" hidden>
-    <button class="visor__cerrar" id="visor-cerrar" aria-label="Cerrar">×</button>
-    <button class="visor__flecha visor__flecha--izq" id="visor-anterior" aria-label="Foto anterior">‹</button>
-    <figure>
-      <img id="visor-imagen" alt="">
-      <figcaption id="visor-texto"></figcaption>
-    </figure>
-    <button class="visor__flecha visor__flecha--der" id="visor-siguiente" aria-label="Foto siguiente">›</button>
-  </div>
-
-  <!-- Dibujos que se reutilizan: el escudo y la gema de la liga -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<body id="inicio">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <!-- Forma del escudo: borde de arriba con las esquinas levantadas y punta abajo -->
       <path id="silueta" d="M7 7Q50 14 93 7L93 60C93 88 72 105 50 115C28 105 7 88 7 60Z"/>
@@ -215,7 +58,56 @@
       </symbol>
     </defs>
   </svg>
-
-  <script src="script.js"></script>
+<header><div class="wrap bar">
+  <a class="brand" href="#inicio"><svg viewBox="0 0 100 120" aria-hidden="true"><use href="#escudo"/></svg>Titarosca SL</a>
+  <nav aria-label="Secciones"><a href="#guerras">Guerras</a><a href="#plantilla">Plantilla</a><a href="#liga">Liga</a><a href="#clan">El clan</a></nav>
+  <div class="switch" role="group" aria-label="Estilo visual">
+    <button data-mode="arena"><svg viewBox="0 0 24 24"><path d="M4 3l4 1 11 12-3 3L4 7zM14 20l6-6m-2 4 4 4M20 3l-4 1-3 4m-5 5-4 4 3 3 4-4M3 14l7 7m-5-3-3 4"/></svg>Arena</button>
+    <button data-mode="cronica"><svg viewBox="0 0 24 24"><path d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 0-5-2-9 0zM12 6v14"/></svg>Crónica</button>
+  </div>
+</div></header>
+<main>
+  <section class="hero">
+    <div class="land" aria-hidden="true"></div>
+    <div class="wrap stage">
+      <div class="emblem"><svg class="shield" viewBox="0 0 100 120" role="img" aria-label="Escudo de Titarosca SL"><use href="#escudo"/></svg></div>
+      <div class="intro">
+        <p class="over"><span></span>Clan de Clash of Clans</p>
+        <h1>Titarosca <em>SL</em></h1>
+        <p class="motto">Disciplina, estrategia y ambición. Cada ataque cuenta.</p>
+        <div class="actions"><a href="#" id="join" target="_blank" rel="noopener" class="cta">Ver en el juego <span>↗</span></a><button type="button" id="copy" aria-label="Copiar etiqueta del clan"></button></div>
+      </div>
+    </div>
+  </section>
+  <div class="wrap"><div class="stats" id="stats"></div></div>
+  <div class="wrap body">
+    <div class="sync"><span id="stamp" role="status"></span><button id="refresh">↻ Actualizar</button></div>
+    <div class="grid">
+      <section id="guerras">
+        <div class="heading"><h2>Guerras</h2><button class="more" id="history">Historial <span>→</span></button></div>
+        <div id="match" class="panel"></div>
+      </section>
+      <section id="liga">
+        <div class="heading"><h2>Liga de guerras</h2><button class="more" id="allSeasons">Temporadas <span>→</span></button></div>
+        <div id="season" class="panel"></div>
+      </section>
+    </div>
+    <section id="plantilla">
+      <div class="heading"><h2>Plantilla <sup id="count"></sup></h2>
+      <div class="filters">
+        <input id="find" type="search" aria-label="Buscar jugador" placeholder="Buscar jugador…">
+        <select id="role" aria-label="Filtrar por rango"><option value="">Todos los rangos</option><option>Líder</option><option>Colíder</option><option>Veterano</option><option>Miembro</option></select>
+        <select id="sort" aria-label="Ordenar jugadores"><option value="clanRank">Posición</option><option value="townHallLevel">Ayuntamiento</option><option value="role">Rango</option><option value="trophies">Trofeos</option><option value="name">Nombre</option></select>
+      </div></div>
+      <div class="panel table"><div class="row labels"><span>Pos.</span><span>Jugador</span><span>Rango</span><span>Ayuntamiento</span><span>Trofeos</span></div><div id="players"></div><button id="expand"></button></div>
+    </section>
+    <section id="clan"><div><h2>El clan</h2><p>En Titarosca SL planificamos juntos cada guerra, donamos las tropas que hacen falta y buscamos mejorar en cada ataque.</p><p>¿Te apuntas? Busca nuestro escudo en el juego o síguenos en redes.</p><a href="https://www.tiktok.com/@titarosca4">TikTok ↗</a> <a href="https://www.instagram.com/titarosca.sl/">Instagram ↗</a></div>
+    <div><h2>Titarosca Genuine</h2><p>Durante la liga, nuestro segundo clan da espacio a quienes se quedan fuera de la alineación principal para que también puedan competir y ganar medallas.</p><div id="balance"></div></div></section>
+  </div>
+</main>
+<footer><div class="wrap">© <span id="year"></span> Titarosca SL · Datos de <a href="https://clashflex.com/en/clan-members/">ClashFlex</a> y <a href="https://api.clashk.ing/">ClashKing</a> · <button id="sources">Ver actualizaciones</button><p>Web de fans. Supercell no patrocina, aprueba ni se responsabiliza de este contenido.</p></div></footer>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="dialogHead"><h2 id="modalTitle"></h2><button id="close" aria-label="Cerrar">×</button></div><div id="content"></div></dialog>
+<script src="datos.js"></script>
+<script src="script.js"></script>
 </body>
 </html>

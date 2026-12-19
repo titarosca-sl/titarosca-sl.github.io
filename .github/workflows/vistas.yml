@@ -1,0 +1,23 @@
+name: Probar las dos vistas
+on:
+  push:
+    branches: [pruebas/clashking-dos-estilos]
+    paths: ['index.html','script.js','style.css','valle.svg','probar.cjs','.github/workflows/vistas.yml']
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: npm install --no-save --ignore-scripts playwright-core@1.66.1
+      - run: node probar.cjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: vistas
+          path: capturas/
+          retention-days: 7

@@ -1,45 +1,35 @@
-name: Comprobar datos de Titarosca
+name: Sincronizar Titarosca
 on:
   push:
-    branches: [pruebas/clashking-dos-estilos]
-    paths: ['.github/workflows/comprobar-clan.yml']
-permissions: {}
+    branches: [pruebas/clashking-dos-estilos, main]
+    paths: ['actualizar.mjs', '.github/workflows/comprobar-clan.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+permissions:
+  contents: write
+concurrency: datos-${{ github.ref }}
 jobs:
-  comprobar:
+  datos:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
-      - name: Verificar acceso público a la plantilla y las guerras
-        run: |
-          node --input-type=module <<'JS'
-          async function get(path) {
-            const res = await fetch('https://api.clashk.ing/v2/'+path,{headers:{Origin:'https://titarosca-sl.github.io'},signal:AbortSignal.timeout(15000)})
-            console.log(path, res.status, res.headers.get('access-control-allow-origin'))
-            if (!res.ok) return null
-            return res.json()
-          }
-          const tag='%232CGGYRUJJ'
-          const wars=await get('clan/'+tag+'/wars?limit=12')
-          const seasons=await get('cwl/'+tag+'/seasons?limit=6')
-          const group=await get('cwl/'+tag+'/group?season=2026-12')
-          console.log('group',Object.keys(group||{}))
-          const history=wars.items.map(w=>[w.endTime,w.clan.name,w.opponent.name,w.clan.stars,w.opponent.stars])
-          console.log(history)
-          const fs=await import('node:fs')
-          fs.writeFileSync('datos.json',JSON.stringify({wars, seasons,group,checked:new Date()}))
-          for(const url of ['https://api.clashofstats.com/clans/2CGGYRUJJ','https://www.clashofstats.com/clans/titarosca-s.l.-2CGGYRUJJ/summary','https://clashspot.net/en/clan/2CGGYRUJJ/view/home','https://www.clash.ninja/stats/clan/titarosca-s.l.-2cggyrujj','https://www.clashleaders.com/clan/2CGGYRUJJ','https://www.clashofclansranking.com/clan/2CGGYRUJJ/','https://link.clashofclans.com/en?action=OpenClanProfile&tag=2CGGYRUJJ']) {
-            try {
-              const res=await fetch(url,{signal:AbortSignal.timeout(6000)})
-              const html=await res.text()
-              console.log(url,res.status,res.url,html.length,html.match(/<title>(.*?)<\/title>/s)?.[1]?.trim().slice(0,100),html.toLowerCase().includes("rogerauskas"),html.slice(0,80))
-              if(res.ok&&html.toLowerCase().includes('rogerauskas'))fs.writeFileSync('fuente'+new URL(url).hostname+'.txt',html)
-            } catch(e) { console.log(url,e.message) }
-          }
-          JS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          name: datos-publicos
-          retention-days: 1
-          path: |
-            datos.json
-            fuente*.txt
+          node-version: 24
+      - name: Consultar fuentes públicas
+        id: consulta
+        continue-on-error: true
+        run: node actualizar.mjs
+      - name: Guardar lecturas válidas únicamente en la rama de ejecución
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos.js
+          if ! git diff --cached --quiet; then
+            git commit -m "Actualizar datos públicos de Titarosca"
+            git push origin HEAD:"$GITHUB_REF"
+          fi
+      - if: steps.consulta.outcome == 'failure'
+        run: exit 1
