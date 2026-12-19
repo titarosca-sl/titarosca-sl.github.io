@@ -18,15 +18,8 @@ jobs:
             if (!res.ok) return null
             return res.json()
           }
-          const data = await get('clan/search?query=Titarosca')
-          console.log(data?.items?.map(c=>[c.name,c.tag,c.members,c.warLeague]))
-          for (const c of data?.items?.slice(0,4) || []) {
-            const tag=encodeURIComponent(c.tag)
-            const profile=await get('clan/'+tag+'/cached')
-            console.log(profile?.name,profile?.members?.length,profile?.members?.find(m=>m.name.toLowerCase()==='rogerauskas'),profile?.publicWarLog)
-            const wars=await get('clan/'+tag+'/wars?limit=3')
-            console.log(wars?.items?.map(w=>[w.endTime,w.state,w.clan?.name,w.opponent?.name]))
-            console.log(await get('war/'+tag+'/basic'))
+          for (const q of ['player/search?query=rogerauskas','clan/search?query=Titarosca%20SL','clan/search?query=Tita%20Rosca','clan/search?query=Titarosca%20Genuine','player/search?query=Albaricoque&limit=100']) {
+            const result=await get(q)
+            console.log(JSON.stringify(result?.items?.map(x=>[x.name,x.tag,x.clan?.name,x.clan?.tag])))
           }
-          if(!data?.items?.length) throw Error('Sin resultados')
           JS
