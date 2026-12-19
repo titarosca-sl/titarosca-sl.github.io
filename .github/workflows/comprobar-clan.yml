@@ -19,8 +19,27 @@ jobs:
             return res.json()
           }
           const tag='%232CGGYRUJJ'
-          for(const path of ['clan/'+tag+'/cached','clan/'+tag+'/wars?limit=10','war/'+tag+'/basic','clan/'+tag+'/rankings','cwl/'+tag+'/seasons?limit=5','clan/'+tag+'/donations/summary','clan/search?query='+tag]) {
-            const result=await get(path)
-            console.log(path,JSON.stringify(result)?.slice(0,path.includes('wars?')?600:4500))
+          const wars=await get('clan/'+tag+'/wars?limit=12')
+          const seasons=await get('cwl/'+tag+'/seasons?limit=6')
+          const group=await get('cwl/'+tag+'/group?season=2026-12')
+          console.log('group',Object.keys(group||{}))
+          const history=wars.items.map(w=>[w.endTime,w.clan.name,w.opponent.name,w.clan.stars,w.opponent.stars])
+          console.log(history)
+          const fs=await import('node:fs')
+          fs.writeFileSync('datos.json',JSON.stringify({wars, seasons,group,checked:new Date()}))
+          for(const url of ['https://api.clashofstats.com/clans/2CGGYRUJJ','https://www.clashofstats.com/clans/titarosca-s.l.-2CGGYRUJJ/summary','https://clashspot.net/en/clan/2CGGYRUJJ/view/home','https://www.clash.ninja/stats/clan/titarosca-s.l.-2cggyrujj','https://www.clashleaders.com/clan/2CGGYRUJJ','https://www.clashofclansranking.com/clan/2CGGYRUJJ/','https://link.clashofclans.com/en?action=OpenClanProfile&tag=2CGGYRUJJ']) {
+            try {
+              const res=await fetch(url,{signal:AbortSignal.timeout(6000)})
+              const html=await res.text()
+              console.log(url,res.status,res.url,html.length,html.match(/<title>(.*?)<\/title>/s)?.[1]?.trim().slice(0,100),html.toLowerCase().includes("rogerauskas"),html.slice(0,80))
+              if(res.ok&&html.toLowerCase().includes('rogerauskas'))fs.writeFileSync('fuente'+new URL(url).hostname+'.txt',html)
+            } catch(e) { console.log(url,e.message) }
           }
           JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: datos-publicos
+          retention-days: 1
+          path: |
+            datos.json
+            fuente*.txt
