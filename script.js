@@ -108,6 +108,11 @@ function render(){
   const last=db.seasons.data[0];
   $('season').innerHTML=seasonCard(last)+`<button class="wide" id="seasonInfo">Ver clasificación por temporada <span>↗</span></button>`;
   $('seasonInfo').onclick=$('allSeasons').onclick;
+  const total=role=>c.members.filter(m=>m.role===role).length;
+  $('ranks').textContent=['Líder','Colíder','Veterano','Miembro'].map((role,i)=>{
+    const count=total(role);
+    return count+' '+(count===1?role.toLowerCase():['líderes','colíderes','veteranos','miembros'][i]);
+  }).join(' · ');
   $('balance').textContent='Balance del clan · '+c.warWins+' victorias, '+c.warTies+' empates y '+c.warLosses+' derrotas.';
   players();
 }
