@@ -60,7 +60,7 @@
   </svg>
 <header><div class="wrap bar">
   <a class="brand" href="#inicio"><svg viewBox="0 0 100 120" aria-hidden="true"><use href="#escudo"/></svg>Titarosca SL</a>
-  <nav aria-label="Secciones"><a href="#guerras">Guerras</a><a href="#plantilla">Plantilla</a><a href="#liga">Liga</a><a href="#clan">El clan</a></nav>
+  <nav aria-label="Secciones"><a href="#guerras">Guerras</a><a href="#plantilla">Plantilla</a><a href="#liga">Liga</a><a href="#clan">El clan</a><a href="#galeria">Galería</a><a href="#redes">Redes</a></nav>
   <div class="switch" role="group" aria-label="Estilo visual">
     <button data-mode="arena"><svg viewBox="0 0 24 24"><path d="M4 3l4 1 11 12-3 3L4 7zM14 20l6-6m-2 4 4 4M20 3l-4 1-3 4m-5 5-4 4 3 3 4-4M3 14l7 7m-5-3-3 4"/></svg>Arena</button>
     <button data-mode="cronica"><svg viewBox="0 0 24 24"><path d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 0-5-2-9 0zM12 6v14"/></svg>Crónica</button>
@@ -101,10 +101,37 @@
       </div></div>
       <p class="muted" id="ranks"></p><div class="panel table"><div class="row labels"><span>Pos.</span><span>Jugador</span><span>Rango</span><span>Ayuntamiento</span><span>Trofeos</span></div><div id="players"></div><button id="expand"></button></div>
     </section>
-    <section id="clan"><div><h2>El clan</h2><p>En Titarosca SL planificamos juntos cada guerra, donamos las tropas que hacen falta y buscamos mejorar en cada ataque.</p><div id="balance"></div><p>¿Te apuntas? Busca nuestro escudo en el juego o síguenos en redes.</p><a href="https://www.tiktok.com/@titarosca4">TikTok ↗</a> <a href="https://www.instagram.com/titarosca.sl/">Instagram ↗</a></div>
+    <section id="clan"><div><h2>El clan</h2><p>En Titarosca SL planificamos juntos cada guerra, donamos las tropas que hacen falta y buscamos mejorar en cada ataque.</p><div id="balance"></div><p>¿Te apuntas? Busca nuestro escudo en el juego o síguenos en redes.</p></div>
     <div><h2>Titarosca Genuine</h2><p>Durante la liga, nuestro segundo clan da espacio a quienes se quedan fuera de la alineación principal para que también puedan competir y ganar medallas.</p></div></section>
   </div>
+  <section id="galeria" class="community">
+    <div class="wrap">
+      <h2>Galería</h2>
+      <div id="fotos"><p class="placeholder">Aún no hay fotos.</p></div>
+    </div>
+  </section>
+  <section id="redes" class="community">
+    <div class="wrap">
+      <h2>Redes sociales</h2>
+      <p>Síguenos o habla con nosotros para entrar al clan.</p>
+      <div class="socials">
+        <a class="social panel" href="https://www.tiktok.com/@titarosca4" target="_blank" rel="noopener">
+          <span class="socialIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
+          <span><strong>TikTok</strong><small>Nuestros mejores ataques</small></span>
+        </a>
+        <a class="social panel" href="https://www.instagram.com/titarosca.sl/" target="_blank" rel="noopener">
+          <span class="socialIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
+          <span><strong>Instagram</strong><small>Fotos del clan</small></span>
+        </a>
+      </div>
+    </div>
+  </section>
 </main>
+<dialog id="visor" aria-label="Galería de fotos">
+  <button id="cerrarFoto" aria-label="Cerrar foto">×</button>
+  <figure><img id="fotoGrande" alt=""><figcaption id="leyenda" aria-live="polite"></figcaption></figure>
+  <div><button id="anterior" aria-label="Foto anterior">←</button><button id="siguiente" aria-label="Foto siguiente">→</button></div>
+</dialog>
 <footer><div class="wrap">© <span id="year"></span> Titarosca SL · Datos de <a href="https://clashflex.com/en/clan-members/">ClashFlex</a> y <a href="https://api.clashk.ing/">ClashKing</a> · <button id="sources">Ver actualizaciones</button><p>Web de fans. Supercell no patrocina, aprueba ni se responsabiliza de este contenido.</p></div></footer>
 <dialog id="modal" aria-labelledby="modalTitle"><div class="dialogHead"><h2 id="modalTitle"></h2><button id="close" aria-label="Cerrar">×</button></div><div id="content"></div></dialog>
 <script src="datos.js"></script>

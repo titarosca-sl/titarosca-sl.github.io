@@ -5,7 +5,83 @@ const number = n => Number(n).toLocaleString('es-ES');
 const date = (d,opts) => new Date(d).toLocaleString('es-ES',{timeZone:'Europe/Madrid',...opts});
 const day = d=> date(d.replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)/,'$1-$2-$3T$4:$5:$6'),{day:'numeric',month:'short',year:'numeric'});
 const month = s=>date(s,{month:'long',year:'numeric'});
-const league = s=>s.replace(' League','').replace(/Crystal|Gold|Silver|Bronze|Master|Champion|Unranked/g,x=>({Crystal:'Cristal',Gold:'Oro',Silver:'Plata',Bronze:'Bronce',Master:'Maestros',Champion:'Campeones',Unranked:'Sin liga'}[x]));
+const league = s=>s.replace(' League','').replace(/Crystal|Gold|Silver|Bronze|Master|Champion|Titan|Legend|Unranked/g,x=>({Crystal:'Cristal',Gold:'Oro',Silver:'Plata',Bronze:'Bronce',Master:'Maestros',Champion:'Campeones',Titan:'Titanes',Legend:'Leyenda',Unranked:'Sin liga'}[x]));
+// Para añadir fotos, guárdalas en fotos/ y añade {archivo:'fotos/victoria.jpg', texto:'Victoria'}.
+const galeria = [];
+function iniciarGaleria(fotos) {
+  if (!fotos.length) return;
+  const visor=$('visor');
+  let indice=0;
+  function mostrar(i){
+    indice=(i+fotos.length)%fotos.length;
+    const foto=fotos[indice];
+    $('fotoGrande').src=foto.archivo;
+    $('fotoGrande').alt=foto.texto||'Foto del clan';
+    $('leyenda').textContent=[foto.texto,(indice+1)+' / '+fotos.length].filter(Boolean).join(' · ');
+    if(!visor.open) visor.showModal();
+  }
+  $('fotos').replaceChildren(...fotos.map((foto,i)=>{
+    const button=document.createElement('button');
+    const img=new Image();
+    img.loading='lazy';
+    img.src=foto.archivo;
+    img.alt=foto.texto||'Foto '+(i+1);
+    button.append(img);
+    button.onclick=()=>mostrar(i);
+    return button;
+  }));
+  $('anterior').hidden=$('siguiente').hidden=fotos.length===1;
+  $('cerrarFoto').onclick=()=>visor.close();
+  $('anterior').onclick=()=>mostrar(indice-1);
+  $('siguiente').onclick=()=>mostrar(indice+1);
+  visor.onkeydown=e=>{
+    if(e.key==='ArrowRight') mostrar(indice+1);
+    if(e.key==='ArrowLeft') mostrar(indice-1);
+  };
+  visor.onclick=e=>{if(e.target===visor)visor.close()};
+}
+iniciarGaleria(galeria);
+
+const familias=['Bronze','Silver','Gold','Crystal','Master','Champion','Titan'];
+const divisiones=['III','II','I'];
+const ligas=familias.flatMap(f=>divisiones.map(d=>f+' League '+d)).concat('Legend League');
+const niveles=[1,5,10,12,14,16,18,20];
+function copa(nombre){
+  const [familia,,division]=String(nombre).split(' ');
+  let archivo='unranked';
+  if(familia==='Legend')archivo='legend_league';
+  else if(familias.includes(familia)&&divisiones.includes(division))
+    archivo=familia.toLowerCase()+'_league_'+(3-divisiones.indexOf(division));
+  return '<img class="copa" src="ligas/'+archivo+'.png" alt="">';
+}
+function tramo(n){return niveles.filter(x=>x<=n).at(-1)||1}
+function verNiveles(){
+  const actual=db.profile.data.clanLevel;
+  dialog('Niveles del clan','<p class="muted">El borde del escudo cambia al alcanzar estos niveles. Titarosca SL está en el nivel '+actual+'.</p><div class="insignias niveles">'+
+    niveles.map((n,i)=>'<div class="'+(n===tramo(actual)?'actual':'')+'"><img alt="" src="niveles/level-'+n+'.webp"><span>Nivel '+n+(niveles[i+1]?'–'+(niveles[i+1]-1):'+')+'</span></div>').join('')+'</div>');
+}
+function verLigas(){
+  const actual=db.profile.data.warLeague;
+  dialog('Ligas de guerra','<p class="muted">Liga actual de Titarosca SL · '+esc(league(actual))+'</p><div class="insignias">'+
+    ligas.map(l=>'<div class="'+(l===actual?'actual':'')+'">'+copa(l)+'<span>'+esc(league(l))+'</span></div>').join('')+'</div>');
+}
+function pintarDatos(c){
+  const nivel='<img id="insignia" alt="" src="'+esc(c.badgeUrl||'niveles/titarosca.png')+'">';
+  const stats=[
+    ['Nivel del clan',c.clanLevel,nivel,'verNiveles'],
+    ['Liga actual',league(c.warLeague),copa(c.warLeague),'verLigas'],
+    ['Miembros',c.members.length+' / 50','<i aria-hidden="true">♟</i>'],
+    ['Guerras ganadas',c.warWins,'<i aria-hidden="true">⚔</i>']
+  ];
+  $('stats').innerHTML=stats.map(([label,value,icon,id])=>{
+    const item=icon+'<span>'+label+'<b>'+esc(value)+'</b></span>';
+    return '<div>'+(id?'<button id="'+id+'" aria-haspopup="dialog">'+item+'</button>':item)+'</div>';
+  }).join('');
+  $('insignia').onerror=function(){this.onerror=null;this.src=c.clanLevel===8?'niveles/titarosca.png':'niveles/level-'+tramo(c.clanLevel)+'.webp'};
+  $('verNiveles').onclick=verNiveles;
+  $('verLigas').onclick=verLigas;
+}
+
 const game = (kind,tag)=>'https://link.clashofclans.com/es?action=Open'+kind+'Profile&tag='+encodeURIComponent(tag.slice(1));
 const crest='<svg class="mini" viewBox="0 0 100 120" aria-hidden="true"><use href="#escudo"/></svg>';
 let db=window.TITAROSCA, expanded=false, matches=[];
@@ -86,7 +162,7 @@ $('content').onclick=e=>{
 };
 function seasonCard(s){
   const rounds=s.rounds;
-  return `<div class="line"><span>${month(s.season)}</span><span>${esc(league(s.warLeague?.name||'Sin liga'))}</span></div>
+  return `<div class="line"><span>${month(s.season)}</span><span class="ligaNombre">${copa(s.warLeague?.name)}${esc(league(s.warLeague?.name||'Sin liga'))}</span></div>
     <div class="place"><b>${s.rank?s.rank+'.º':'—'}</b><span>${s.stars??'—'} estrellas<small>${rounds?rounds.won+' victorias · '+rounds.tied+' empates · '+rounds.lost+' derrotas':'En curso'}</small></span></div>`;
 }
 $('allSeasons').onclick=()=>dialog('Temporadas de liga',db.seasons.data.map(s=>'<article>'+seasonCard(s)+'</article>').join(''));
@@ -97,7 +173,7 @@ function render(){
   $('join').href=game('Clan',c.tag);
   tagButton();
   $('year').textContent=new Date().getFullYear();
-  $('stats').innerHTML=[['Nivel del clan',c.clanLevel,'✦'],['Liga actual',league(c.warLeague),'♛'],['Miembros',c.members.length+' / 50','♟'],['Guerras ganadas',c.warWins,'⚔']].map(([label,n,icon])=>`<div><i aria-hidden="true">${icon}</i><span>${label}<b>${esc(n)}</b></span></div>`).join('');
+  pintarDatos(c);
   $('stamp').textContent='Plantilla del '+when(db.profile.at);
   matches=[db.current?.data,...db.history.data].filter(Boolean).filter((w,i,arr)=>arr.findIndex(x=>x.endTime===w.endTime)===i).sort((a,b)=>b.endTime.localeCompare(a.endTime));
   const w=matches[0];

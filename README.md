@@ -17,3 +17,11 @@ El flujo de sincronización se ejecuta al cambiar el importador o su configuraci
 ## Verificación
 
 La rama de pruebas ejecuta probar.cjs con Playwright y Chrome en escritorio y móvil. Las capturas quedan en el artefacto vistas de GitHub Actions. Las fuentes tipográficas se distribuyen con sus licencias en fonts/.
+## Galería y emblemas
+
+Para publicar fotos, sube los archivos a la carpeta fotos/ y añade sus rutas y textos al array galeria de script.js. El visor admite flechas y Escape. Los enlaces de TikTok e Instagram se editan en la sección redes de index.html.
+
+El escudo SVG de portada es el original. La ficha de nivel usa la insignia del clan obtenida a través de ClashFlex y el CDN de Supercell. El selector de niveles muestra los ocho bordes de referencia, agrupados por los niveles en que se desbloquean.
+
+- Copas de liga de guerra de [ClashKing Assets](https://github.com/ClashKingInc/ClashKingAssets/tree/main/assets/leagues/cwl), en ligas/ con su licencia.
+- Ejemplos de bordes de [clash-of-clans-data](https://github.com/chiefpansancolt/clash-of-clans-data/tree/main/images/clan/badges), en niveles/ con su licencia. Se conserva el formato WebP original.

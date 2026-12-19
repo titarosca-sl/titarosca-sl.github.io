@@ -17,7 +17,8 @@ function perfil(c) {
     check(name && tag && townHallLevel && roles[role]);
     return {name,tag,townHallLevel,clanRank,role:roles[role],trophies};
   });
-  return {tag,name,clanLevel,warLeague,warWins,warTies,warLosses,warWinStreak,clanPoints,clanCapitalPoints,capitalLeague,members};
+  const badgeUrl = /^https:\/\/api-assets\.clashofclans\.com\/badges\/\d+\/[\w-]+\.png$/.test(c.badgeUrl) ? c.badgeUrl : undefined;
+  return {tag,name,clanLevel,warLeague,warWins,warTies,warLosses,warWinStreak,clanPoints,clanCapitalPoints,capitalLeague,members,badgeUrl};
 }
 function guerra(w) {
   if(w.state==='notInWar') return null;
