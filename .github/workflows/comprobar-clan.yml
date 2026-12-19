@@ -18,8 +18,9 @@ jobs:
             if (!res.ok) return null
             return res.json()
           }
-          for (const q of ['player/search?query=rogerauskas','clan/search?query=Titarosca%20SL','clan/search?query=Tita%20Rosca','clan/search?query=Titarosca%20Genuine','player/search?query=Albaricoque&limit=100']) {
-            const result=await get(q)
-            console.log(JSON.stringify(result?.items?.map(x=>[x.name,x.tag,x.clan?.name,x.clan?.tag])))
+          const tag='%232CGGYRUJJ'
+          for(const path of ['clan/'+tag+'/cached','clan/'+tag+'/wars?limit=10','war/'+tag+'/basic','clan/'+tag+'/rankings','cwl/'+tag+'/seasons?limit=5','clan/'+tag+'/donations/summary','clan/search?query='+tag]) {
+            const result=await get(path)
+            console.log(path,JSON.stringify(result)?.slice(0,path.includes('wars?')?600:4500))
           }
           JS
